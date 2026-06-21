@@ -19,7 +19,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@/generated/prisma-client/*": ["./src/generated/prisma-client/*"],
+      "@/generated/prisma-client": ["./src/generated/prisma-client"]
     }
   },
   "include": [

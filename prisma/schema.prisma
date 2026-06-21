@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String?
+  telegramChatId String?   @unique
+  emailEnabled   Boolean   @default(true)
+  telegramEnabled Boolean  @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  processes      Process[]
+  alerts         Alert[]
+}
+
+model Process {
+  id              String       @id @default(cuid())
+  radicado        String       @unique
+  tipoProceso     String
+  juzgado         String
+  actor           String
+  demandado       String
+  estadoActual    String
+  ultimaActividad DateTime?
+  urlConsulta     String?
+  activo          Boolean      @default(true)
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  historial       History[]
+  alerts          Alert[]
+}
+
+model History {
+  id            String   @id @default(cuid())
+  processId     String
+  process       Process  @relation(fields: [processId], references: [id], onDelete: Cascade)
+  estadoAnterior String?
+  estadoNuevo   String
+  detalle       String?
+  fechaCambio   DateTime @default(now())
+  fuente        String
+}
+
+model Alert {
+  id        String   @id @default(cuid())
+  processId String
+  process   Process  @relation(fields: [processId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tipo      String
+  mensaje   String
+  leida     Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ScrapingLog {
+  id                   String   @id @default(cuid())
+  tipo                 String
+  estado               String
+  procesosRevisados    Int
+  procesosConCambios   Int
+  errorMsg             String?
+  duracionMs           Int
+  createdAt            DateTime @default(now())
+}
